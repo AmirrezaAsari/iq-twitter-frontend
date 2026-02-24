@@ -1,0 +1,12 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3000
+    container_name: iq-twitter-frontend
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    # NEXT_PUBLIC_* is baked in at build time; set args above for your API URL

@@ -6,10 +6,10 @@ import { getApiErrorMessage } from "@/lib/auth-utils";
 import { validateEmail, validatePassword } from "@/lib/validation";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState } from "react";
-import { Button, Input, Card, CardHeader, CardTitle, CardContent } from "@/components/ui";
+import { FormEvent, Suspense, useState } from "react";
+import { Button, Input, Card, CardHeader, CardTitle, CardContent, Spinner } from "@/components/ui";
 
-export default function LoginPage() {
+function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -124,5 +124,24 @@ export default function LoginPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+function LoginFallback() {
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center p-3">
+      <div className="flex flex-col items-center gap-4">
+        <Spinner className="h-10 w-10" />
+        <p className="text-text text-sm">Loading...</p>
+      </div>
+    </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<LoginFallback />}>
+      <LoginForm />
+    </Suspense>
   );
 }
