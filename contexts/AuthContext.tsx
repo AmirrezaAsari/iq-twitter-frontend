@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 const TOKEN_KEY = "iq_twitter_jwt";
 
@@ -8,6 +14,7 @@ export interface AuthUser {
   id: string;
   username: string;
   email?: string;
+  role?: string;
 }
 
 interface AuthContextValue {
@@ -27,11 +34,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setTokenState] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const logout = useCallback(() => {
+    setTokenState(null);
+    setUser(null);
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  }, []);
+
   useEffect(() => {
-    const stored = typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null;
+    const stored =
+      typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null;
     if (stored) {
       try {
-        const { token: t, user: u } = JSON.parse(stored) as { token: string; user: AuthUser };
+        const { token: t, user: u } = JSON.parse(stored) as {
+          token: string;
+          user: AuthUser;
+        };
         setTokenState(t);
         setUser(u);
       } catch {
@@ -40,6 +59,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setIsLoading(false);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleLogout = () => logout();
+    window.addEventListener("auth:logout", handleLogout);
+    return () => window.removeEventListener("auth:logout", handleLogout);
+  }, [logout]);
 
   const setToken = useCallback((t: string | null) => {
     setTokenState(t);
@@ -54,14 +80,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const logout = useCallback(() => {
-    setTokenState(null);
-    setUser(null);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(TOKEN_KEY);
-    }
-  }, []);
-
   const value: AuthContextValue = {
     user,
     token,
@@ -72,7 +90,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

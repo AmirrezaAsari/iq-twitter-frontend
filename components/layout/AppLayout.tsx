@@ -11,7 +11,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const isAuthPage = AUTH_ROUTES.some((route) => pathname?.startsWith(route));
-  const showLayout = LAYOUT_ROUTES.some((route) => pathname?.startsWith(route)) || pathname === "/";
+  const showLayout =
+    LAYOUT_ROUTES.some((route) => pathname?.startsWith(route)) ||
+    pathname === "/";
 
   if (isAuthPage) {
     return <>{children}</>;
@@ -19,20 +21,20 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (showLayout) {
     return (
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col bg-background">
         <Header />
         <div className="flex flex-1">
           <Sidebar />
-          <main className="flex-1 p-4">{children}</main>
+          <main className="flex-1 p-3">{children}</main>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <main className="flex-1 p-4">{children}</main>
+      <main className="flex-1 p-3">{children}</main>
     </div>
   );
 }
